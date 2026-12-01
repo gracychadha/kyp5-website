@@ -147,7 +147,7 @@ export default function StudentDashboard() {
               <span className="text-xs font-normal text-slate-500">Generated</span>
             </div>
             <div className="text-xs text-slate-500 mt-1">
-              {results.length > 0 ? "Diagnostic reports available" : "Take your first assessment"}
+              {results.length > 0 ? "Report available via Counselor / Admin" : "Take your first assessment"}
             </div>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -235,7 +235,7 @@ export default function StudentDashboard() {
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
               <FileCheck2 className="w-5 h-5 text-emerald-600" />
-              <span>Assessment Reports</span>
+              <span>Completed Assessments</span>
             </h2>
           </div>
 
@@ -278,13 +278,9 @@ export default function StudentDashboard() {
                   </div>
 
                   <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                    <Link
-                      to={`/test/results/${r.id || r.attemptId}`}
-                      className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
-                    >
-                      <span>View Online Result</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                    <span className="text-xs font-semibold text-slate-500">
+                      Official Report is available via your Counselor / Admin
+                    </span>
                   </div>
                 </div>
               ))}

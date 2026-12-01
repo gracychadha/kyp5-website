@@ -49,6 +49,15 @@ export default function ExamInvite() {
   const [regName, setRegName] = useState("");
   const [regEmail, setRegEmail] = useState("");
   const [regPhone, setRegPhone] = useState("");
+  const [regGender, setRegGender] = useState("MALE");
+  const [regDob, setRegDob] = useState("");
+  const [regFatherName, setRegFatherName] = useState("");
+  const [regMotherName, setRegMotherName] = useState("");
+  const [regSchoolInstitute, setRegSchoolInstitute] = useState("");
+  const [regCountry, setRegCountry] = useState("India");
+  const [regState, setRegState] = useState("");
+  const [regCity, setRegCity] = useState("");
+  const [regAddress, setRegAddress] = useState("");
   const [regPassword, setRegPassword] = useState("");
   const [authSubmitting, setAuthSubmitting] = useState(false);
 
@@ -90,6 +99,9 @@ export default function ExamInvite() {
             institution: instObj,
             studentQuota: quotaObj,
           });
+          if (instObj?.name) {
+            setRegSchoolInstitute((prev) => prev || instObj.name);
+          }
           if (quotaObj?.isExceeded) {
             setQuotaExceededError(
               `The student quota for ${instObj?.name || "this institution"} has been reached (${quotaObj?.usedSeats || 0} / ${quotaObj?.seatLimit || 0} seats used). Please contact your institution administrator to allocate additional quota.`
@@ -137,8 +149,28 @@ export default function ExamInvite() {
   // Handle Quick Register
   const handleQuickRegister = async (e) => {
     e.preventDefault();
-    if (!regName || !regEmail || !regPassword) {
-      toast.error("Please fill in all required registration fields.");
+    if (!regName.trim() || regName.trim().length < 2) {
+      toast.error("Please enter student full name (min 2 characters).");
+      return;
+    }
+    if (!regEmail.trim() || !regEmail.includes("@")) {
+      toast.error("Please enter a valid email address.");
+      return;
+    }
+    if (!regFatherName.trim() || regFatherName.trim().length < 2) {
+      toast.error("Father / Guardian name is required for the report.");
+      return;
+    }
+    if (!regMotherName.trim() || regMotherName.trim().length < 2) {
+      toast.error("Mother name is required for the report.");
+      return;
+    }
+    if (!regDob) {
+      toast.error("Date of birth is required for the report.");
+      return;
+    }
+    if (regPassword.length < 6 || !/[A-Z]/.test(regPassword) || !/[0-9]/.test(regPassword)) {
+      toast.error("Password must be at least 6 characters with 1 uppercase letter and 1 number.");
       return;
     }
 
@@ -148,10 +180,18 @@ export default function ExamInvite() {
       const targetInstId = testInfo?.institution?.id || undefined;
       const res = await studentApi.register({
         name: regName.trim(),
-        email: regEmail.trim(),
+        email: regEmail.trim().toLowerCase(),
         phone: regPhone ? regPhone.trim() : undefined,
+        gender: regGender || "MALE",
+        dateOfBirth: regDob || undefined,
+        fatherName: regFatherName.trim(),
+        motherName: regMotherName.trim(),
+        country: regCountry ? regCountry.trim() : "India",
+        state: regState ? regState.trim() : undefined,
+        city: regCity ? regCity.trim() : undefined,
+        address: regAddress ? regAddress.trim() : undefined,
         password: regPassword,
-        schoolInstitute: testInfo?.institution?.name || undefined,
+        schoolInstitute: regSchoolInstitute.trim() || testInfo?.institution?.name || undefined,
         teacherReferrer: targetRef,
         institutionId: targetInstId,
       });
@@ -592,17 +632,17 @@ export default function ExamInvite() {
           </div>
         ) : (
           <div className="space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <h3 className="text-base font-extrabold text-slate-900">
                   Candidate Verification
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Please sign in or register to record your score under {institution?.name || "your institution"}.
+                  Please sign in or register with complete details for your report under {institution?.name || "your institution"}.
                 </p>
               </div>
 
-              <div className="flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
+              <div className="flex self-start sm:self-auto rounded-xl bg-slate-100 p-1 text-xs font-bold shrink-0">
                 <button
                   type="button"
                   onClick={() => setAuthMode("login")}
@@ -670,64 +710,173 @@ export default function ExamInvite() {
                 </div>
               </form>
             ) : (
-              <form onSubmit={handleQuickRegister} className="space-y-4 max-w-md">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Candidate Name"
-                    value={regName}
-                    onChange={(e) => setRegName(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                  />
+              <form onSubmit={handleQuickRegister} className="space-y-4 max-w-2xl">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Candidate Name"
+                      value={regName}
+                      onChange={(e) => setRegName(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Email Address *</label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="student@example.com"
+                      value={regEmail}
+                      onChange={(e) => setRegEmail(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="student@example.com"
-                    value={regEmail}
-                    onChange={(e) => setRegEmail(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                  />
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Phone Number
+                    </label>
+                    <input
+                      type="tel"
+                      placeholder="+91 98765 43210"
+                      value={regPhone}
+                      onChange={(e) => setRegPhone(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Gender *</label>
+                    <select
+                      value={regGender}
+                      onChange={(e) => setRegGender(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    >
+                      <option value="MALE">Male</option>
+                      <option value="FEMALE">Female</option>
+                      <option value="OTHER">Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Date of Birth *</label>
+                    <input
+                      type="date"
+                      required
+                      value={regDob}
+                      onChange={(e) => setRegDob(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Phone Number (Optional)
-                  </label>
-                  <input
-                    type="tel"
-                    placeholder="+91 98765 43210"
-                    value={regPhone}
-                    onChange={(e) => setRegPhone(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                  />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Father / Guardian Name *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Father's full name"
+                      value={regFatherName}
+                      onChange={(e) => setRegFatherName(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Mother Name *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Mother's full name"
+                      value={regMotherName}
+                      onChange={(e) => setRegMotherName(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    />
+                  </div>
                 </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">School / Institute Name</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Delhi Public School"
+                      value={regSchoolInstitute}
+                      onChange={(e) => setRegSchoolInstitute(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Country</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. India"
+                      value={regCountry}
+                      onChange={(e) => setRegCountry(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">State</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Punjab / Delhi"
+                      value={regState}
+                      onChange={(e) => setRegState(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">City</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Ludhiana / Noida"
+                      value={regCity}
+                      onChange={(e) => setRegCity(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Address</label>
+                    <input
+                      type="text"
+                      placeholder="House / Street / Locality"
+                      value={regAddress}
+                      onChange={(e) => setRegAddress(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    />
+                  </div>
+                </div>
+
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Create Password</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Create Password *</label>
                   <input
                     type="password"
                     required
-                    placeholder="Minimum 6 characters"
+                    placeholder="Min 6 chars, 1 uppercase, 1 number"
                     value={regPassword}
                     onChange={(e) => setRegPassword(e.target.value)}
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                   />
                 </div>
-                <div className="flex items-center justify-between pt-2">
+                <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-2">
                   <Link
-                    to="/register"
+                    to={refCode || institution?.referralCode ? `/register?ref=${encodeURIComponent(refCode || institution?.referralCode)}` : "/register"}
                     state={{ returnUrl: `/exam/invite/${accessCode}` }}
-                    className="text-xs font-bold text-indigo-600 hover:underline"
+                    className="text-xs font-bold text-indigo-600 hover:underline text-center sm:text-left"
                   >
                     Open Full Register Page →
                   </Link>
                   <button
                     type="submit"
                     disabled={authSubmitting}
-                    className="btn-primary py-2.5 px-6 text-xs font-bold"
+                    className="btn-primary py-2.5 px-6 text-xs font-bold w-full sm:w-auto"
                   >
                     {authSubmitting ? "Creating Account..." : "Register & Continue"}
                   </button>

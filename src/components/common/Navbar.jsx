@@ -79,11 +79,11 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-all">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-[68px] sm:h-20 gap-3">
+        <div className="flex items-center justify-between h-[64px] sm:h-20 gap-2 sm:gap-3">
           
           {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-3 shrink-0 py-1.5 group">
-            <span className="relative inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs border border-slate-200/90 transition group-hover:border-indigo-300 group-hover:shadow-md p-1.5 shrink-0">
+          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0 py-1.5 group">
+            <span className="relative inline-flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl sm:rounded-2xl bg-white shadow-xs border border-slate-200/90 transition group-hover:border-indigo-300 group-hover:shadow-md p-1 sm:p-1.5 shrink-0">
               <img
                 src={logoSrc}
                 alt={siteName}
@@ -93,15 +93,15 @@ export default function Navbar() {
                 }}
               />
             </span>
-            <div className="leading-tight">
-              <span className="block text-xl font-black tracking-tight text-slate-900">
+            <div className="leading-tight min-w-0">
+              <span className="block text-base sm:text-xl font-black tracking-tight text-slate-900 truncate">
                 {siteName === "KYP5" ? (
                   <>KYP<span className="text-indigo-600">5</span></>
                 ) : (
                   siteName
                 )}
               </span>
-              <span className="block text-xs font-semibold text-slate-500">
+              <span className="block text-[11px] sm:text-xs font-semibold text-slate-500 truncate">
                 {tagline}
               </span>
             </div>
@@ -277,10 +277,10 @@ export default function Navbar() {
           </div>
 
           {/* Mobile Menu Toggle Button */}
-          <div className="xl:hidden flex items-center gap-2">
+          <div className="xl:hidden flex items-center gap-2 shrink-0">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2.5 text-slate-700 rounded-xl hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer"
+              className="p-2 sm:p-2.5 text-slate-700 rounded-xl hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer"
               aria-label="Toggle Navigation"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -291,7 +291,7 @@ export default function Navbar() {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="xl:hidden bg-white border-t border-slate-100 px-4 pt-4 pb-8 space-y-2 shadow-2xl animate-in slide-in-from-top-4 duration-200">
+        <div className="xl:hidden bg-white border-t border-slate-100 px-4 pt-4 pb-8 space-y-2 shadow-2xl max-h-[calc(100vh-100px)] overflow-y-auto animate-in slide-in-from-top-4 duration-200">
           <Link
             to="/"
             className="block px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors"

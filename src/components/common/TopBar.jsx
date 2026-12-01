@@ -28,15 +28,15 @@ export default function TopBar() {
       <div className="h-1 w-full bg-gradient-to-r from-orange-500 via-white to-green-600"></div>
 
       {/* Sleek dark slate bar */}
-      <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 text-slate-300 text-xs py-1.5 px-4 sm:px-6 lg:px-8 border-b border-slate-800/80">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 h-8">
+      <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 text-slate-300 text-xs py-1.5 px-3 sm:px-6 lg:px-8 border-b border-slate-800/80">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3 min-h-[28px]">
           
           {/* Left: Accreditation & Mission */}
-          <div className="flex items-center gap-3 truncate">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-500/90 text-white">
               <ShieldCheck className="w-2.5 h-2.5" />
             </span>
-            <p className="truncate text-xs">
+            <p className="truncate text-[11px] sm:text-xs">
               Scientific Assessment & Career Guidance Portal ·{" "}
               <a
                 href={msmeDocUrl}
@@ -50,7 +50,7 @@ export default function TopBar() {
           </div>
 
           {/* Right: Contact & Quick Links */}
-          <div className="flex items-center gap-4 sm:gap-6 ml-auto">
+          <div className="flex items-center gap-3 sm:gap-5 shrink-0 ml-auto">
             <a
               href={`tel:${phone.replace(/\s+/g, "")}`}
               className="hidden sm:flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors"
@@ -68,7 +68,7 @@ export default function TopBar() {
             </a>
 
             {/* Social Links */}
-            <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
+            <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-slate-800">
               {facebookUrl && (
                 <a
                   href={facebookUrl}
@@ -118,7 +118,7 @@ export default function TopBar() {
             {/* Direct Quick Test Link */}
             <Link
               to="/tests"
-              className="inline-flex items-center gap-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px] px-2.5 py-0.5 rounded-full transition-colors"
+              className="inline-flex items-center gap-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px] px-2.5 py-0.5 rounded-full transition-colors whitespace-nowrap shrink-0"
             >
               <span>Take Test</span>
             </Link>

@@ -10,6 +10,7 @@ export const studentApi = {
   resetPassword: (payload) => apiClient.post("student/auth/reset-password", payload),
   changePassword: (payload) => apiClient.post("student/auth/change-password", payload),
   getMe: () => apiClient.get("student/auth/me"),
+  refreshSession: (token) => apiClient.post("student/auth/refresh", { token }),
   updateProfile: (payload) => apiClient.patch("student/auth/me", payload),
   logout: () => apiClient.post("student/auth/logout"),
 
@@ -48,6 +49,26 @@ export const studentApi = {
   // Results & Reports
   getMyResults: (params) => apiClient.get("student/results", { params }),
   getResultById: (attemptId) => apiClient.get(`student/results/${attemptId}`),
+
+  // Commercial Orders & Razorpay Checkout
+  createOrder: (payload) => apiClient.post("student/orders", payload),
+  getOrders: (params) => apiClient.get("student/orders", { params }),
+  getOrderById: (id) => apiClient.get(`student/orders/${id}`),
+  initiateOrderCheckout: (id) => apiClient.post(`student/orders/${id}/checkout`),
+  verifyPayment: (payload) => apiClient.post("payments/razorpay/verify", payload),
+
+  // Package Entitlements
+  getEntitlements: () => apiClient.get("student/entitlements"),
+
+  // 1-on-1 Career Counseling
+  getCounselors: () => apiClient.get("student/counseling/counselors"),
+  bookCounseling: (payload) => apiClient.post("student/counseling/book", payload),
+  getCounselingBookings: () => apiClient.get("student/counseling/bookings"),
+  cancelCounseling: (id, payload) => apiClient.post(`student/counseling/bookings/${id}/cancel`, payload),
+
+  // Institution Private Invite Exam Start
+  startInviteExamAttempt: (accessCode, payload) =>
+    apiClient.post(`student/exam/invite/${accessCode}/start`, payload),
 };
 
 export default studentApi;

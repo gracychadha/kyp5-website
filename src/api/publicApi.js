@@ -19,6 +19,11 @@ export const publicApi = {
   getPricingPlans: () => apiClient.get("public/pricing-plans"),
   getSaasPlans: () => apiClient.get("public/pricing-plans/saas"),
 
+  // Commercial Assessment Products & Bulk Pricing
+  getProducts: () => apiClient.get("public/products"),
+  getBulkPricingTiers: () => apiClient.get("public/products/bulk-pricing"),
+  calculateBulkQuote: (payload) => apiClient.post("public/products/bulk-pricing/calculate", payload),
+
   // Tests Catalog
   getTests: (params) => apiClient.get("public/tests", { params }),
   getTestById: (id) => apiClient.get(`public/tests/${id}`),
@@ -53,9 +58,10 @@ export const publicApi = {
   // Newsletter Subscription
   subscribeNewsletter: (payload) => apiClient.post("public/newsletter", payload),
 
-  // Institution Public Actions
+  // Institution Public Actions & Invite Tests
   verifyReferralCode: (code) => apiClient.get(`public/institution/verify-referral/${code}`),
   registerInstitution: (payload) => apiClient.post("public/institution/register", payload),
+  getInviteExamInfo: (accessCode, params) => apiClient.get(`public/exam/invite/${accessCode}`, { params }),
 };
 
 export default publicApi;

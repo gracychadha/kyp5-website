@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import TopBar from "../components/common/TopBar";
 import Navbar from "../components/common/Navbar";
 import Footer from "../components/common/Footer";
+import WhatsAppButton from "../components/common/WhatsAppButton";
 import Modal from "../components/common/Modal";
 import { Download, CheckCircle, Compass, BarChart3, FileText, Sparkles } from "lucide-react";
 
@@ -24,6 +25,9 @@ export default function MainLayout() {
       </main>
 
       <Footer />
+
+      {/* Floating WhatsApp Quick Contact Button */}
+      <WhatsAppButton />
 
       {/* Global Sample Report Modal */}
       <Modal

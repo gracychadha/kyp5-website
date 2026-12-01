@@ -22,13 +22,50 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
+  // Listen for global auth expiration events from apiClient interceptor
+  useEffect(() => {
+    const handleAuthExpired = (e) => {
+      console.warn("Auth session expired event received");
+      setStudent(null);
+      setToken(null);
+    };
+
+    window.addEventListener("kyp5:auth:expired", handleAuthExpired);
+    return () => window.removeEventListener("kyp5:auth:expired", handleAuthExpired);
+  }, []);
+
+  // Initial session hydration & background verification
   useEffect(() => {
     const storedUser = localStorage.getItem("studentData");
     const storedToken = localStorage.getItem("studentToken");
+
     if (storedUser && storedToken) {
       try {
-        setStudent(JSON.parse(storedUser));
+        const parsedUser = JSON.parse(storedUser);
+        setStudent(parsedUser);
         setToken(storedToken);
+
+        // Proactively verify session freshness with backend
+        studentApi
+          .getMe()
+          .then((res) => {
+            if (res && res.data) {
+              setStudent(res.data);
+              localStorage.setItem("studentData", JSON.stringify(res.data));
+            }
+          })
+          .catch((err) => {
+            // If getMe returned 401, client.js interceptor will either renew or clear
+            const status = err.status || err.response?.status;
+            if (status === 401) {
+              console.warn("Session verification failed on mount; wiping stale credentials");
+              localStorage.removeItem("studentData");
+              localStorage.removeItem("studentToken");
+              localStorage.removeItem("attemptId");
+              setStudent(null);
+              setToken(null);
+            }
+          });
       } catch (e) {
         console.error("Failed to parse stored user", e);
         localStorage.removeItem("studentData");

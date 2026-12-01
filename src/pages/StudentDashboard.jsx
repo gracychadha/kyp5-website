@@ -1,57 +1,86 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
-  User,
   GraduationCap,
-  FileCheck2,
   Clock,
-  ArrowRight,
-  School,
+  CheckCircle2,
+  AlertCircle,
+  FileCheck2,
   Sparkles,
-  RefreshCw,
+  ArrowRight,
   LogOut,
-  CheckCircle,
-  HelpCircle
+  HelpCircle,
+  Video,
+  Calendar,
+  CalendarCheck,
+  CreditCard,
+  ShieldCheck,
+  Zap,
+  UserCheck,
+  FileText,
+  XCircle,
+  PlusCircle,
+  Layers,
+  Award
 } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
 import studentApi from "../api/studentApi";
-import { extractListData, resolveImageUrl } from "../utils/dataHelper";
+import { useAuth } from "../context/AuthContext";
+import { extractListData, extractItemData } from "../utils/dataHelper";
+import toast from "react-hot-toast";
 
 export default function StudentDashboard() {
-  const { student, logoutUser } = useAuth();
-  const [results, setResults] = useState([]);
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const [student, setStudent] = useState(null);
   const [availableTests, setAvailableTests] = useState([]);
+  const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        setLoading(true);
-        const [resResults, resTests] = await Promise.all([
-          studentApi.getMyResults().catch(() => ({ data: [] })),
-          studentApi.getAvailableTests().catch(() => ({ data: [] })),
-        ]);
+  const logoutUser = () => {
+    logout();
+    navigate("/login");
+  };
 
-        const myResults = extractListData(resResults);
-        const myTests = extractListData(resTests);
+  const fetchDashboardData = async () => {
+    try {
+      setLoading(true);
 
-        setResults(myResults);
-        setAvailableTests(myTests);
-      } catch (err) {
-        console.warn("Failed to load student dashboard", err);
-      } finally {
-        setLoading(false);
+      // Fetch Me & tests
+      const [meRes, testsRes, resultsRes] = await Promise.allSettled([
+        studentApi.getMe(),
+        studentApi.getAvailableTests(),
+        studentApi.getMyResults(),
+      ]);
+
+      if (meRes.status === "fulfilled") {
+        setStudent(extractItemData(meRes.value));
+      } else if (user) {
+        setStudent(user);
       }
-    };
 
+      if (testsRes.status === "fulfilled") {
+        setAvailableTests(extractListData(testsRes.value));
+      }
+
+      if (resultsRes.status === "fulfilled") {
+        setResults(extractListData(resultsRes.value));
+      }
+    } catch (err) {
+      console.warn("Failed to load student dashboard", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchDashboardData();
   }, []);
 
   return (
-    <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-      {/* Student Welcome Card */}
-      <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 rounded-3xl p-8 sm:p-10 text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-6">
-        <div className="flex items-center gap-5 text-center sm:text-left">
+    <div className="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      {/* Student Welcome Header Card */}
+      <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 rounded-3xl p-6 sm:p-10 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="flex items-center gap-5">
           <div className="w-16 h-16 rounded-2xl bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 flex items-center justify-center font-black text-2xl shrink-0">
             {student?.name?.charAt(0) || "S"}
           </div>
@@ -66,21 +95,64 @@ export default function StudentDashboard() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Link
             to="/tests"
-            className="btn-primary text-xs"
+            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-md shadow-indigo-600/30"
           >
-            <Sparkles className="w-4 h-4" />
-            <span>Take New Assessment</span>
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Take Assessment</span>
           </Link>
           <button
             onClick={logoutUser}
-            className="btn-outline bg-white/10 hover:bg-white/20 text-white border-white/20 text-xs"
+            className="px-4 py-2 rounded-xl bg-white/5 hover:bg-red-500/20 text-slate-300 hover:text-red-300 border border-white/10 text-xs font-bold flex items-center gap-1.5 transition-all"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-3.5 h-3.5" />
             <span>Logout</span>
           </button>
+        </div>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        {/* Available Assessments Count */}
+        <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Available Assessments
+            </span>
+            <div className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
+              {availableTests.length}{" "}
+              <span className="text-xs font-normal text-slate-500">Tests</span>
+            </div>
+            <div className="text-xs text-slate-500 mt-1">
+              {availableTests.length > 0
+                ? "Ready to start or resume"
+                : "No tests available right now"}
+            </div>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <GraduationCap className="w-6 h-6" />
+          </div>
+        </div>
+
+        {/* Completed Tests & Reports Count */}
+        <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Completed Assessments
+            </span>
+            <div className="text-2xl sm:text-3xl font-black text-emerald-600 mt-1">
+              {results.length}{" "}
+              <span className="text-xs font-normal text-slate-500">Generated</span>
+            </div>
+            <div className="text-xs text-slate-500 mt-1">
+              {results.length > 0 ? "Diagnostic reports available" : "Take your first assessment"}
+            </div>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <FileCheck2 className="w-6 h-6" />
+          </div>
         </div>
       </div>
 
@@ -132,6 +204,8 @@ export default function StudentDashboard() {
                       <span className="font-bold bg-slate-100 px-2 py-0.5 rounded-md">
                         {t.isFree || (t.price || 0) === 0 ? (
                           <span className="text-emerald-600">FREE</span>
+                        ) : t.studentStatus?.hasAccess ? (
+                          <span className="text-emerald-600">UNLOCKED</span>
                         ) : (
                           <span className="text-indigo-600">₹{t.price}</span>
                         )}
@@ -218,6 +292,7 @@ export default function StudentDashboard() {
           )}
         </div>
       </div>
+
     </div>
   );
 }

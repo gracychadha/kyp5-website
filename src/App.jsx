@@ -32,6 +32,7 @@ import Register from "./pages/Register";
 import Pricing from "./pages/Pricing";
 import ForSchools from "./pages/ForSchools";
 import InstitutionRegister from "./pages/InstitutionRegister";
+import ExamInvite from "./pages/ExamInvite";
 import NotFound from "./pages/NotFound";
 
 export default function App() {
@@ -87,6 +88,10 @@ export default function App() {
               <Route path="/course" element={<TestsCatalog />} />
               <Route path="/test/:id/instructions" element={<TestInstruction />} />
               <Route path="/instruction" element={<TestsCatalog />} />
+
+              {/* Private Institution Exam Access Links */}
+              <Route path="/exam/invite/:accessCode" element={<ExamInvite />} />
+              <Route path="/test/invite/:accessCode" element={<ExamInvite />} />
 
               <Route path="/gallery" element={<Gallery />} />
               

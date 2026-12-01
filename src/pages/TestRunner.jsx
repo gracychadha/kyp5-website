@@ -32,6 +32,7 @@ export default function TestRunner() {
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [savingAnswer, setSavingAnswer] = useState(false);
+  const submitInFlightRef = useRef(false);
 
   // Anti-cheat tab switch tracking
   useEffect(() => {
@@ -153,19 +154,22 @@ export default function TestRunner() {
   };
 
   // Final Submit Handler
-  const handleSubmitExam = async () => {
+  const handleSubmitExam = useCallback(async () => {
+    if (submitInFlightRef.current) return;
+    submitInFlightRef.current = true;
     try {
       setSubmitting(true);
-      const res = await studentApi.submitAttempt(attemptId);
+      await studentApi.submitAttempt(attemptId);
       setShowSubmitModal(false);
       toast.success("Assessment submitted successfully!");
       navigate(`/test/results/${attemptId}`);
     } catch (err) {
+      submitInFlightRef.current = false;
       toast.error(err.message || "Could not submit assessment.");
     } finally {
       setSubmitting(false);
     }
-  };
+  }, [attemptId, navigate]);
 
   if (loading) {
     return (

@@ -1,10 +1,19 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Clock, AlertTriangle } from "lucide-react";
 
 export default function TestTimer({ expiresAt, onTimeExpired }) {
   const [timeLeft, setTimeLeft] = useState(null);
+  const onTimeExpiredRef = useRef(onTimeExpired);
+  const hasExpiredRef = useRef(false);
 
   useEffect(() => {
+    onTimeExpiredRef.current = onTimeExpired;
+  }, [onTimeExpired]);
+
+  useEffect(() => {
+    hasExpiredRef.current = false;
+    let intervalId = null;
+
     const calculateTime = () => {
       const now = new Date().getTime();
       const end = new Date(expiresAt).getTime();
@@ -13,14 +22,25 @@ export default function TestTimer({ expiresAt, onTimeExpired }) {
       setTimeLeft(diff);
 
       if (diff <= 0) {
-        if (onTimeExpired) onTimeExpired();
+        if (intervalId) {
+          clearInterval(intervalId);
+          intervalId = null;
+        }
+        if (!hasExpiredRef.current) {
+          hasExpiredRef.current = true;
+          onTimeExpiredRef.current?.();
+        }
       }
     };
 
     calculateTime();
-    const interval = setInterval(calculateTime, 1000);
-    return () => clearInterval(interval);
-  }, [expiresAt, onTimeExpired]);
+    if (!hasExpiredRef.current) {
+      intervalId = setInterval(calculateTime, 1000);
+    }
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [expiresAt]);
 
   if (timeLeft === null) return null;
 

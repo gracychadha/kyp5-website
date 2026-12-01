@@ -67,33 +67,43 @@ export default function ForSchools() {
           subtitle="A complete turnkey infrastructure for aptitude drives, stream recommendations, and parent counseling meets."
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="card p-8 space-y-4 hover:-translate-y-1.5 transition-all">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="card p-6 space-y-4 hover:-translate-y-1.5 transition-all">
             <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
               <Users className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-extrabold text-slate-900">Zero-Friction Batch Testing</h3>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <h3 className="text-base font-extrabold text-slate-900">Zero-Friction Batch Testing</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
               No software setup or heavy lab downloads. Students log in directly from school computer labs or home devices using your custom School Referral Code.
             </p>
           </div>
 
-          <div className="card p-8 space-y-4 hover:-translate-y-1.5 transition-all">
+          <div className="card p-6 space-y-4 hover:-translate-y-1.5 transition-all">
+            <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
+              <BookOpen className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-extrabold text-slate-900">Private Custom Tests</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Build proprietary school tests unlisted from public view. Distribute via direct private links with optional passcode protection and automated grading.
+            </p>
+          </div>
+
+          <div className="card p-6 space-y-4 hover:-translate-y-1.5 transition-all">
             <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
               <FileSpreadsheet className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-extrabold text-slate-900">Counselor Recommendation Logs</h3>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <h3 className="text-base font-extrabold text-slate-900">Counselor Recommendation Logs</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
               School psychologists and career guides can log individual 1-on-1 counseling notes, stream recommendations, and parent discussion records directly into the student profile.
             </p>
           </div>
 
-          <div className="card p-8 space-y-4 hover:-translate-y-1.5 transition-all">
+          <div className="card p-6 space-y-4 hover:-translate-y-1.5 transition-all">
             <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <GraduationCap className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-extrabold text-slate-900">School Co-Branded PDF Reports</h3>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <h3 className="text-base font-extrabold text-slate-900">School Co-Branded PDF Reports</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
               Every student report carries your school's official logo, principal signature block, and customized counseling advice, elevating your institution's prestige.
             </p>
           </div>
@@ -150,8 +160,8 @@ export default function ForSchools() {
             </div>
 
             <div className="bg-slate-900/80 rounded-xl p-3 text-xs space-y-1 font-mono text-slate-300">
-              <div className="text-[10px] text-slate-500 uppercase">Referral Link</div>
-              <div className="text-indigo-300 truncate">{websiteUrl}/sign-up?ref=DPS2026</div>
+              <div className="text-[10px] text-slate-500 uppercase">Custom Private Exam Link</div>
+              <div className="text-indigo-300 truncate">{websiteUrl}/exam/invite/DPS-SCIENCE-2026</div>
             </div>
           </div>
         </div>

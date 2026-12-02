@@ -363,10 +363,25 @@ export default function TestRunner() {
       <Modal
         isOpen={showSubmitModal}
         onClose={() => setShowSubmitModal(false)}
-        title="Ready to Submit Assessment?"
+        title={questions.length - answeredCount > 0 ? "Incomplete Assessment Warning" : "Ready to Submit Assessment?"}
         maxWidth="max-w-md"
       >
         <div className="space-y-4">
+          {questions.length - answeredCount > 0 && (
+            <div className="bg-amber-50 border border-amber-300 rounded-2xl p-3.5 flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="text-xs font-extrabold text-amber-900">
+                  You have not completed the test ({questions.length - answeredCount}{" "}
+                  {questions.length - answeredCount === 1 ? "question" : "questions"} unanswered).
+                </p>
+                <p className="text-[11px] text-amber-800 leading-relaxed">
+                  Submitting without attempting all questions may affect your psychometric scores and final report results. We strongly recommend completing all questions first.
+                </p>
+              </div>
+            </div>
+          )}
+
           <div className="bg-indigo-50 p-4 rounded-2xl border border-indigo-100 space-y-2 text-xs">
             <div className="flex justify-between font-bold text-slate-700">
               <span>Total Questions:</span>
@@ -383,7 +398,7 @@ export default function TestRunner() {
           </div>
 
           <p className="text-xs text-slate-600 leading-relaxed">
-            Once submitted, your responses will be locked and our psychometric engine will compute your RIASEC profile and generate your career report.
+            Once submitted, your responses will be locked and our psychometric engine will compute your profile and prepare your official report.
           </p>
 
           <div className="flex items-center justify-end gap-3 pt-2">
@@ -391,14 +406,18 @@ export default function TestRunner() {
               onClick={() => setShowSubmitModal(false)}
               className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
             >
-              Review More
+              {questions.length - answeredCount > 0 ? "Review & Complete" : "Review More"}
             </button>
             <button
               onClick={handleSubmitExam}
               disabled={submitting}
               className="btn-primary text-xs"
             >
-              {submitting ? "Submitting..." : "Yes, Submit Exam"}
+              {submitting
+                ? "Submitting..."
+                : questions.length - answeredCount > 0
+                ? "Submit Anyway"
+                : "Yes, Submit Exam"}
             </button>
           </div>
         </div>

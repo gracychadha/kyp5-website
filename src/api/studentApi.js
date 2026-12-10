@@ -69,6 +69,16 @@ export const studentApi = {
   // Institution Private Invite Exam Start
   startInviteExamAttempt: (accessCode, payload) =>
     apiClient.post(`student/exam/invite/${accessCode}/start`, payload),
+
+  // Individual Packages & Counseling Requests
+  getMyPackages: () => apiClient.get("student/packages/my"),
+  checkoutPackage: (packageId) => apiClient.post(`student/packages/${packageId}/checkout`),
+  verifyPackagePayment: (packageId, payload) =>
+    apiClient.post(`student/packages/${packageId}/verify`, payload),
+  unlockTestWithPackage: (testId) =>
+    apiClient.post(`student/tests/${testId}/unlock-with-package`),
+  requestCounseling: (payload) =>
+    apiClient.post("student/packages/counseling-request", payload),
 };
 
 export default studentApi;

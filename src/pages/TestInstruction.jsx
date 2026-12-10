@@ -105,6 +105,27 @@ export default function TestInstruction() {
   const isFreeTest = Boolean(test?.isFree || (test?.price || 0) === 0);
   const hasAccess = isFreeTest || Boolean(test?.studentStatus?.hasAccess);
 
+  const handleUnlockWithPackage = async () => {
+    try {
+      setPurchasing(true);
+      const res = await studentApi.unlockTestWithPackage(id);
+      toast.success(res?.message || "Test unlocked with your package credit!");
+      setTest((prev) => ({
+        ...prev,
+        studentStatus: {
+          ...(prev?.studentStatus || {}),
+          hasAccess: true,
+          canAttempt: true,
+          canUnlockWithPackage: false,
+        },
+      }));
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err.message || "Failed to unlock with package");
+    } finally {
+      setPurchasing(false);
+    }
+  };
+
   const handlePaymentOrUnlock = async () => {
     if (!isAuthenticated) {
       toast.error("Please login to purchase or unlock this assessment.");
@@ -412,24 +433,51 @@ export default function TestInstruction() {
         </div>
 
         {/* Start Action */}
+        {(test?.questionCount ?? test?.totalQuestions ?? test?._count?.questions ?? 0) <= 0 && (
+          <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-medium">
+            This assessment currently has <strong>0 questions</strong> and cannot be started yet.
+          </div>
+        )}
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
           <Link to="/tests" className="text-xs font-bold text-slate-500 hover:text-slate-800">
             ← Back to Tests
           </Link>
 
           {!hasAccess ? (
-            <button
-              onClick={handlePaymentOrUnlock}
-              disabled={purchasing}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-8 py-3.5 rounded-2xl shadow-md transition-all cursor-pointer flex items-center gap-2"
-            >
-              <CreditCard className="w-4 h-4" />
-              <span>Unlock Assessment for ₹{test?.price || 499}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              {test?.studentStatus?.canUnlockWithPackage && (
+                <button
+                  onClick={handleUnlockWithPackage}
+                  disabled={purchasing}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-6 py-3.5 rounded-2xl shadow-md transition-all cursor-pointer flex items-center gap-2 disabled:opacity-60"
+                >
+                  <CheckCircle className="w-4 h-4" />
+                  <span>
+                    Unlock with Package (
+                    {test.studentStatus.activePackage?.remainingTests === -1
+                      ? "Unlimited"
+                      : `${test.studentStatus.activePackage?.remainingTests} left`}
+                    )
+                  </span>
+                </button>
+              )}
+              <button
+                onClick={handlePaymentOrUnlock}
+                disabled={purchasing}
+                className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-8 py-3.5 rounded-2xl shadow-md transition-all cursor-pointer flex items-center gap-2"
+              >
+                <CreditCard className="w-4 h-4" />
+                <span>Unlock Assessment for ₹{test?.price || 499}</span>
+              </button>
+            </div>
           ) : (
             <button
               onClick={handleStartTest}
-              disabled={!agreed || starting}
+              disabled={
+                !agreed ||
+                starting ||
+                (test?.questionCount ?? test?.totalQuestions ?? test?._count?.questions ?? 0) <= 0
+              }
               className="btn-primary w-full sm:w-auto text-sm px-8 py-3.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               <span>{starting ? "Initializing Assessment..." : "Begin Assessment Now"}</span>

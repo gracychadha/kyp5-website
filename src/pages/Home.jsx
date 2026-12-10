@@ -6,7 +6,6 @@ import TestCategoriesSection from "../components/home/TestCategoriesSection";
 import MethodologySection from "../components/home/MethodologySection";
 import SampleReportPreview from "../components/home/SampleReportPreview";
 import ForSchoolsBanner from "../components/home/ForSchoolsBanner";
-import ServicesGrid from "../components/home/ServicesGrid";
 import WhyChooseSection from "../components/home/WhyChooseSection";
 import TeamSection from "../components/home/TeamSection";
 import TestimonialsSection from "../components/home/TestimonialsSection";
@@ -22,7 +21,6 @@ export default function Home() {
       <MethodologySection />
       <SampleReportPreview />
       <ForSchoolsBanner />
-      <ServicesGrid />
       <WhyChooseSection />
       <TeamSection />
       <TestimonialsSection />

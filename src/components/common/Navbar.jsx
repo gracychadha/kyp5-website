@@ -291,7 +291,7 @@ export default function Navbar() {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="xl:hidden bg-white border-t border-slate-100 px-4 pt-4 pb-8 space-y-2 shadow-2xl max-h-[calc(100vh-100px)] overflow-y-auto animate-in slide-in-from-top-4 duration-200">
+        <div className="xl:hidden bg-white border-t border-slate-100 px-4 pt-4 pb-24 space-y-2 shadow-2xl max-h-[calc(100vh-100px)] overflow-y-auto animate-in slide-in-from-top-4 duration-200">
           <Link
             to="/"
             className="block px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors"
@@ -358,12 +358,43 @@ export default function Navbar() {
             </Link>
 
             {isAuthenticated ? (
-              <button
-                onClick={handleLogoutConfirm}
-                className="w-full text-center py-2.5 text-red-600 border border-red-200 rounded-xl text-xs font-bold hover:bg-red-50"
-              >
-                Logout
-              </button>
+              <div className="space-y-2.5 pt-2">
+                <div className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                  <img
+                    src={student?.avatar || "/assets/images/auser.jpg"}
+                    alt="User"
+                    className="w-10 h-10 rounded-full object-cover border-2 border-indigo-600 shrink-0"
+                    onError={(e) => {
+                      e.target.src = "/assets/images/auser.jpg";
+                    }}
+                  />
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-slate-900 truncate">
+                      {student?.name || "Student"}
+                    </div>
+                    <div className="text-[11px] text-slate-500 truncate">
+                      {student?.email}
+                    </div>
+                  </div>
+                </div>
+
+                <Link
+                  to="/student/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="btn-primary w-full flex items-center justify-center gap-2 py-2.5 text-xs font-bold"
+                >
+                  <LayoutDashboard className="w-4 h-4" />
+                  <span>My Dashboard & Profile</span>
+                </Link>
+
+                <button
+                  onClick={handleLogoutConfirm}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 text-red-600 border border-red-200 rounded-xl text-xs font-bold hover:bg-red-50 cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Logout</span>
+                </button>
+              </div>
             ) : (
               <div className="grid grid-cols-2 gap-2">
                 <Link

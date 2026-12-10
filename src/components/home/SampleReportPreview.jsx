@@ -1,8 +1,7 @@
 import React from "react";
-import { Link, useOutletContext } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   FileText,
-  Download,
   CheckCircle,
   Compass,
   BarChart3,
@@ -13,8 +12,6 @@ import {
 import SectionHeading from "../common/SectionHeading";
 
 export default function SampleReportPreview() {
-  const outletContext = useOutletContext();
-  const openSampleReport = outletContext?.openSampleReport || (() => {});
 
   const highlights = [
     "Holland RIASEC Vocational Code with percentage fit",
@@ -91,7 +88,6 @@ export default function SampleReportPreview() {
 
               <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
                 <span>15 High-Resolution Color Pages</span>
-                <span className="text-indigo-300 font-bold">Includes QR Validation</span>
               </div>
             </div>
           </div>
@@ -123,15 +119,6 @@ export default function SampleReportPreview() {
             </ul>
 
             <div className="pt-4 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={openSampleReport}
-                className="btn-primary"
-              >
-                <Download className="w-4 h-4" />
-                <span>View Sample Report</span>
-              </button>
-
               <Link
                 to="/for-schools"
                 className="btn-outline"

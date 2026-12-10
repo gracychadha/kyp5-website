@@ -62,6 +62,9 @@ export const publicApi = {
   verifyReferralCode: (code) => apiClient.get(`public/institution/verify-referral/${code}`),
   registerInstitution: (payload) => apiClient.post("public/institution/register", payload),
   getInviteExamInfo: (accessCode, params) => apiClient.get(`public/exam/invite/${accessCode}`, { params }),
+
+  // Individual Student Packages
+  getIndividualPackages: () => apiClient.get("public/pricing-plans/individual"),
 };
 
 export default publicApi;

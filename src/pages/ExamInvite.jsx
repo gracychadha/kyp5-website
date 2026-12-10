@@ -241,6 +241,11 @@ export default function ExamInvite() {
       return;
     }
 
+    if ((testInfo?.test?.questionCount ?? 0) <= 0) {
+      toast.error("This assessment currently has 0 questions and cannot be started yet.");
+      return;
+    }
+
     try {
       setIsStarting(true);
       const targetRef =
@@ -485,7 +490,7 @@ export default function ExamInvite() {
               <span>Max Attempts</span>
             </div>
             <p className="text-lg font-black text-slate-900">
-              {test?.maxAttemptsPerUser || 1}
+              {test?.allowedAttempts || test?.maxAttemptsPerUser || 1}
             </p>
           </div>
 
@@ -599,6 +604,14 @@ export default function ExamInvite() {
 
       {/* 4. Student Authentication / Start Action */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-6">
+        {(test?.questionCount ?? 0) <= 0 && (
+          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3 text-amber-800 text-xs sm:text-sm font-medium">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <span>
+              This assessment currently has <strong>0 questions</strong> and cannot be started yet. Please check back later or contact your institution coordinator.
+            </span>
+          </div>
+        )}
         {isAuthenticated ? (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -614,7 +627,7 @@ export default function ExamInvite() {
 
             <button
               onClick={handleStartAssessment}
-              disabled={isStarting || !agreed || Boolean(quotaExceededError)}
+              disabled={isStarting || !agreed || Boolean(quotaExceededError) || (test?.questionCount ?? 0) <= 0}
               className="btn-primary py-3.5 px-8 text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-indigo-600/20"
             >
               {isStarting ? (

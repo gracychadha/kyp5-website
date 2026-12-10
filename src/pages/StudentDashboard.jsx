@@ -34,6 +34,12 @@ export default function StudentDashboard() {
   const [student, setStudent] = useState(null);
   const [availableTests, setAvailableTests] = useState([]);
   const [results, setResults] = useState([]);
+  const [packageInfo, setPackageInfo] = useState(null);
+  const [counselingRequests, setCounselingRequests] = useState([]);
+  const [counselingTopic, setCounselingTopic] = useState("");
+  const [counselingNotes, setCounselingNotes] = useState("");
+  const [counselingDate, setCounselingDate] = useState("");
+  const [bookingCounseling, setBookingCounseling] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const logoutUser = () => {
@@ -45,11 +51,12 @@ export default function StudentDashboard() {
     try {
       setLoading(true);
 
-      // Fetch Me & tests
-      const [meRes, testsRes, resultsRes] = await Promise.allSettled([
+      // Fetch Me, tests, results, & individual packages
+      const [meRes, testsRes, resultsRes, pkgRes] = await Promise.allSettled([
         studentApi.getMe(),
         studentApi.getAvailableTests(),
         studentApi.getMyResults(),
+        studentApi.getMyPackages(),
       ]);
 
       if (meRes.status === "fulfilled") {
@@ -64,6 +71,12 @@ export default function StudentDashboard() {
 
       if (resultsRes.status === "fulfilled") {
         setResults(extractListData(resultsRes.value));
+      }
+
+      if (pkgRes.status === "fulfilled") {
+        const pkgData = extractItemData(pkgRes.value);
+        setPackageInfo(pkgData?.activePackage || null);
+        setCounselingRequests(pkgData?.counselingRequests || []);
       }
     } catch (err) {
       console.warn("Failed to load student dashboard", err);
@@ -154,6 +167,153 @@ export default function StudentDashboard() {
             <FileCheck2 className="w-6 h-6" />
           </div>
         </div>
+      </div>
+
+      {/* Active Individual Package & Counseling Section */}
+      <div className="card p-6 border border-indigo-100 bg-gradient-to-br from-indigo-50/50 to-white space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>My Individual Package</span>
+            </div>
+            {packageInfo ? (
+              <>
+                <h3 className="text-lg font-black text-slate-900">
+                  {packageInfo.package?.name || "Active Package"}
+                </h3>
+                <p className="text-xs text-slate-600">
+                  Tests Remaining:{" "}
+                  <strong className="text-indigo-700">
+                    {packageInfo.totalTests === -1
+                      ? "Unlimited"
+                      : `${Math.max(0, packageInfo.totalTests - packageInfo.usedTests)} of ${packageInfo.totalTests}`}
+                  </strong>{" "}
+                  • Counseling:{" "}
+                  <strong className={packageInfo.includesCounseling ? "text-emerald-700" : "text-slate-500"}>
+                    {packageInfo.includesCounseling
+                      ? `${Math.max(0, packageInfo.counselingSessions - packageInfo.usedCounseling)} of ${packageInfo.counselingSessions} sessions left`
+                      : "Not included (Upgrade to unlock)"}
+                  </strong>{" "}
+                  • Valid until {new Date(packageInfo.expiresAt).toLocaleDateString()}
+                </p>
+              </>
+            ) : (
+              <>
+                <h3 className="text-base font-bold text-slate-900">No Active Package</h3>
+                <p className="text-xs text-slate-600">
+                  Save more with multi-test bundles (2+ tests) and unlock 1-on-1 career counseling in upgraded packages.
+                </p>
+              </>
+            )}
+          </div>
+          <Link
+            to="/pricing"
+            className="btn-primary text-xs px-5 py-2.5 shrink-0 inline-flex items-center gap-1.5"
+          >
+            <span>{packageInfo ? "Upgrade Package" : "Explore Packages"}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        {packageInfo?.includesCounseling &&
+          packageInfo.usedCounseling < packageInfo.counselingSessions && (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!counselingTopic.trim()) {
+                  toast.error("Please enter a counseling topic");
+                  return;
+                }
+                try {
+                  setBookingCounseling(true);
+                  await studentApi.requestCounseling({
+                    preferredTopic: counselingTopic.trim(),
+                    notes: counselingNotes.trim() || undefined,
+                    preferredDate: counselingDate || undefined,
+                  });
+                  toast.success("Counseling session requested!");
+                  setCounselingTopic("");
+                  setCounselingNotes("");
+                  setCounselingDate("");
+                  fetchDashboardData();
+                } catch (err) {
+                  toast.error(err?.response?.data?.message || err.message || "Failed to request counseling");
+                } finally {
+                  setBookingCounseling(false);
+                }
+              }}
+              className="pt-4 border-t border-indigo-100 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
+            >
+              <div>
+                <label className="text-[11px] font-bold text-slate-600 block mb-1">
+                  Counseling Topic *
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Stream selection / Career path"
+                  value={counselingTopic}
+                  onChange={(e) => setCounselingTopic(e.target.value)}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white"
+                  required
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-slate-600 block mb-1">
+                  Preferred Date
+                </label>
+                <input
+                  type="date"
+                  value={counselingDate}
+                  onChange={(e) => setCounselingDate(e.target.value)}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-slate-600 block mb-1">
+                  Notes (optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="Any specific questions..."
+                  value={counselingNotes}
+                  onChange={(e) => setCounselingNotes(e.target.value)}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={bookingCounseling}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer disabled:opacity-60"
+              >
+                {bookingCounseling ? "Booking..." : "Book 1-on-1 Counseling"}
+              </button>
+            </form>
+          )}
+
+        {counselingRequests.length > 0 && (
+          <div className="pt-3 border-t border-indigo-100 space-y-2">
+            <p className="text-xs font-bold text-slate-700">Your Counseling Requests</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {counselingRequests.map((req) => (
+                <div
+                  key={req.id}
+                  className="p-3 rounded-xl bg-white border border-slate-200 flex items-start justify-between gap-2 text-xs"
+                >
+                  <div>
+                    <div className="font-bold text-slate-900">{req.preferredTopic}</div>
+                    {req.adminRemarks && (
+                      <div className="text-slate-600 mt-0.5">{req.adminRemarks}</div>
+                    )}
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 shrink-0">
+                    {req.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Grid: Assessments and Reports */}

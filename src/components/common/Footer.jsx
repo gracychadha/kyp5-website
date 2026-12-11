@@ -73,20 +73,15 @@ export default function Footer() {
           
           {/* Brand Col */}
           <div className="space-y-4">
-            <Link to="/" className="inline-flex items-center gap-2.5">
-              <span className="p-1 rounded-lg bg-white inline-block">
-                <img
-                  src={logoSrc}
-                  alt="KYP5 Logo"
-                  className="h-8 w-auto object-contain"
-                  onError={(e) => {
-                    e.target.src = "/assets/images/logo/main-logo.png";
-                  }}
-                />
-              </span>
-              <span className="text-xl font-black text-white tracking-tight">
-                KYP<span className="text-indigo-400">5</span>
-              </span>
+            <Link to="/" className="inline-flex items-center" aria-label="Brand Logo">
+              <img
+                src={logoSrc}
+                alt="Brand Logo"
+                className="h-10 w-auto max-w-[180px] object-contain"
+                onError={(e) => {
+                  e.target.src = "/assets/images/logo/main-logo.png";
+                }}
+              />
             </Link>
 
             <p className="text-slate-400 text-xs leading-relaxed">

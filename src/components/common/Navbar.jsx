@@ -82,29 +82,15 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-[64px] sm:h-20 gap-2 sm:gap-3">
           
           {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0 py-1.5 group">
-            <span className="relative inline-flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl sm:rounded-2xl bg-white shadow-xs border border-slate-200/90 transition group-hover:border-indigo-300 group-hover:shadow-md p-1 sm:p-1.5 shrink-0">
-              <img
-                src={logoSrc}
-                alt={siteName}
-                className="h-full w-full object-contain"
-                onError={(e) => {
-                  e.target.src = "/assets/images/logo/main-logo.png";
-                }}
-              />
-            </span>
-            <div className="leading-tight min-w-0">
-              <span className="block text-base sm:text-xl font-black tracking-tight text-slate-900 truncate">
-                {siteName === "KYP5" ? (
-                  <>KYP<span className="text-indigo-600">5</span></>
-                ) : (
-                  siteName
-                )}
-              </span>
-              <span className="block text-[11px] sm:text-xs font-semibold text-slate-500 truncate">
-                {tagline}
-              </span>
-            </div>
+          <Link to="/" className="flex items-center py-1.5 shrink-0 group" aria-label={siteName}>
+            <img
+              src={logoSrc}
+              alt={siteName}
+              className="h-9 sm:h-11 w-auto max-w-[150px] sm:max-w-[180px] object-contain transition-opacity group-hover:opacity-90"
+              onError={(e) => {
+                e.target.src = "/assets/images/logo/main-logo.png";
+              }}
+            />
           </Link>
 
           {/* Desktop Navigation Links */}
@@ -119,6 +105,18 @@ export default function Navbar() {
               }
             >
               Home
+            </Link>
+
+            <Link
+              to="/about-us"
+              className={
+                "whitespace-nowrap px-3 py-2 text-[13px] 2xl:text-sm font-semibold rounded-lg transition-all " +
+                (isActive("/about-us")
+                  ? "text-indigo-600 bg-indigo-50/80 font-bold shadow-xs"
+                  : "text-slate-700 hover:text-indigo-600 hover:bg-slate-50")
+              }
+            >
+              About Us
             </Link>
 
             <Link
@@ -172,18 +170,6 @@ export default function Navbar() {
             </Link>
 
             <Link
-              to="/about-us"
-              className={
-                "whitespace-nowrap px-3 py-2 text-[13px] 2xl:text-sm font-semibold rounded-lg transition-all " +
-                (isActive("/about-us")
-                  ? "text-indigo-600 bg-indigo-50/80 font-bold shadow-xs"
-                  : "text-slate-700 hover:text-indigo-600 hover:bg-slate-50")
-              }
-            >
-              About
-            </Link>
-
-            <Link
               to="/our-blogs"
               className={
                 "whitespace-nowrap px-3 py-2 text-[13px] 2xl:text-sm font-semibold rounded-lg transition-all " +
@@ -192,17 +178,17 @@ export default function Navbar() {
                   : "text-slate-700 hover:text-indigo-600 hover:bg-slate-50")
               }
             >
-              Blogs
+              Our Blogs
             </Link>
           </nav>
 
           {/* Right Action Buttons */}
-          <div className="hidden lg:flex items-center gap-2.5 2xl:gap-3 shrink-0">
+          <div className="hidden xl:flex items-center gap-2.5 2xl:gap-3 shrink-0">
             <Link
               to="/contact-us"
-              className="btn-outline text-xs px-3.5 py-2"
+              className="btn-outline text-xs px-3.5 py-2 whitespace-nowrap"
             >
-              <span>Contact</span>
+              <span>Contact Us</span>
             </Link>
 
             {isAuthenticated ? (
@@ -276,8 +262,33 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Mobile Menu Toggle Button */}
+          {/* Mobile & Tablet Action Cluster + Menu Toggle */}
           <div className="xl:hidden flex items-center gap-2 shrink-0">
+            {isAuthenticated ? (
+              <Link
+                to="/student/dashboard"
+                className="hidden sm:inline-flex btn-primary text-xs px-3.5 py-2 items-center gap-1.5"
+              >
+                <LayoutDashboard className="w-3.5 h-3.5" />
+                <span>Dashboard</span>
+              </Link>
+            ) : (
+              <div className="hidden sm:flex items-center gap-2">
+                <Link
+                  to="/login"
+                  className="btn-outline text-xs px-3 py-2"
+                >
+                  <LogIn className="w-3.5 h-3.5 text-slate-600" />
+                  <span>Login</span>
+                </Link>
+                <Link
+                  to="/for-schools"
+                  className="btn-primary text-xs px-3.5 py-2"
+                >
+                  <span>Enroll School</span>
+                </Link>
+              </div>
+            )}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 sm:p-2.5 text-slate-700 rounded-xl hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer"
@@ -297,6 +308,12 @@ export default function Navbar() {
             className="block px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors"
           >
             Home
+          </Link>
+          <Link
+            to="/about-us"
+            className="block px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors"
+          >
+            About Us
           </Link>
           <Link
             to="/for-schools"
@@ -323,12 +340,6 @@ export default function Navbar() {
             className="block px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors"
           >
             Our Services
-          </Link>
-          <Link
-            to="/about-us"
-            className="block px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-colors"
-          >
-            About Us
           </Link>
           <Link
             to="/why-choose-us"
